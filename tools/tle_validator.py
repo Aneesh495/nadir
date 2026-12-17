@@ -67,6 +67,9 @@ def validate_tle_file(filepath: Path) -> tuple[int, list[str]]:
         if len(line2) != 69:
             errors.append(f"Line 2 length is {len(line2)}, expected 69: '{line2}'")
 
+        if len(line1) >= 7 and len(line2) >= 7 and line1[2:7] != line2[2:7]:
+            errors.append(f"Satellite catalogue IDs differ: {line1[2:7]!r} vs {line2[2:7]!r}")
+
         # Validate checksums
         c1_actual = int(line1[-1]) if line1[-1].isdigit() else -1
         c1_exp = calculate_checksum(line1)
