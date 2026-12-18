@@ -19,6 +19,15 @@ class TleValidatorTest(unittest.TestCase):
             return subprocess.run([sys.executable, str(VALIDATOR), str(source)], cwd=tmp,
                                   capture_output=True, text=True, timeout=10)
 
+
+    def test_empty_catalogue_does_not_claim_success(self):
+        for lines in ([], ["# Cancelled export", "", "  # No records"]):
+            with self.subTest(lines=lines):
+                result = self.run_validator(lines)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("No TLE records found", result.stdout)
+                self.assertNotIn("Validation PASSED", result.stdout)
+
     def test_requires_both_valid_lines_to_name_the_same_catalogue_entry(self):
         source = (ROOT / "data/constellations/sentinel2.tle").read_text().splitlines()
         first = next(i for i, line in enumerate(source) if line.startswith("1 "))
