@@ -28,9 +28,12 @@ def validate_tle_file(filepath: Path) -> tuple[int, list[str]]:
     if not filepath.exists():
         return 0, [f"File not found: {filepath}"]
 
-    with open(filepath, "r", encoding="utf-8") as f:
-        stripped = (line.strip() for line in f)
-        raw_lines = [line for line in stripped if line and not line.startswith("#")]
+    try:
+        with open(filepath, "r", encoding="utf-8") as f:
+            stripped = (line.strip() for line in f)
+            raw_lines = [line for line in stripped if line and not line.startswith("#")]
+    except (OSError, UnicodeError) as error:
+        return 0, [f"Could not read TLE file {filepath}: {error}"]
 
     if not raw_lines:
         return 0, ["No TLE records found"]

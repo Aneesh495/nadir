@@ -20,6 +20,18 @@ class TleValidatorTest(unittest.TestCase):
                                   capture_output=True, text=True, timeout=10)
 
 
+    def test_unreadable_catalogue_has_a_cli_diagnostic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_encoding = Path(tmp) / "bad.tle"
+            bad_encoding.write_bytes(bytes([255]))
+            for source in (Path(tmp), bad_encoding):
+                with self.subTest(source=source):
+                    result = subprocess.run([sys.executable, str(VALIDATOR), str(source)],
+                                            capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("Could not read TLE file", result.stdout)
+                    self.assertNotIn("Traceback", result.stderr)
+
     def test_empty_catalogue_does_not_claim_success(self):
         for lines in ([], ["# Cancelled export", "", "  # No records"]):
             with self.subTest(lines=lines):
